@@ -1,5 +1,10 @@
+
+//
+// Implementação da conexão com o banco de dados (simulada)
+//
 class ConexaoDatabase {
     private static instancia: ConexaoDatabase;
+    private produtos: Produto[] = [];
     private constructor() {}
 
     static getInstancia(): ConexaoDatabase {
@@ -8,19 +13,76 @@ class ConexaoDatabase {
         }
         return ConexaoDatabase.instancia;
     }
-}
 
+    salvar(produto: Produto): void {
+        this.produtos.push(produto);
+        console.log(`Produto ${produto.getNome()} salvo no banco de dados.`);
+    }
+
+    remover(id: number): void {
+        const index = this.produtos.findIndex(p => p.getId() === id);
+        if (index !== -1) {
+            this.produtos.splice(index, 1);
+            console.log(`Produto com ID ${id} removido do banco de dados.`);
+        }
+    }
+
+    listar(): Produto[] {
+        return this.produtos;
+    }
+
+    atualizar(id: number, produto: Produto): void {
+        const index = this.produtos.findIndex(p => p.getId() === id);
+        if (index !== -1) {
+            this.produtos[index] = produto;
+            console.log(`Produto com ID ${id} atualizado no banco de dados.`);
+        }
+    }
+}
+//
 // Implementação do serviço de estoque
+//
 abstract class ServicoEstoque {
-    abstract cadastrarProduto(produto: Produto): void;
-    abstract atualizarProduto(produto: Produto): void;
-    abstract removerProduto(produto: Produto): void;
-    abstract criarProduto(nome: string, precoBase: number, estoque: number, tipo: string): Produto;
+    protected abstract criarProduto(dados: any): Produto;
+    processarCadastro(dados: any): Produto{
+        const produto = this.criarProduto(dados);
+        ConexaoDatabase.getInstancia().salvar(produto);
+        return produto;
 
+    }
+    
+    removerProduto(id: number): void{
+        ConexaoDatabase.getInstancia().remover(id);
+    }
+
+    atualizarProduto(id: number, dados: any): Produto {
+        const produto = this.criarProduto(dados);
+        ConexaoDatabase.getInstancia().atualizar(id, produto);
+        return produto;
+    }
 }
 
+class ServicoEstoqueComum extends ServicoEstoque {
+    protected criarProduto(dados: { nome: string; precoBase: number; estoque: number; pesoKg: number; dimensoes: { largura: number; altura: number; profundidade: number } }): Produto {
+        return new ProdutoComum(dados.nome, dados.precoBase, dados.estoque, dados.pesoKg, dados.dimensoes);
+    }
+}
 
+class ServicoEstoqueDigital extends ServicoEstoque {
+    protected criarProduto(dados: { nome: string; precoBase: number; estoque: number }): Produto {
+        return new ProdutoDigital(dados.nome, dados.precoBase, dados.estoque);
+    }
+}
+
+class ServicoEstoquePerecivel extends ServicoEstoque {
+    protected criarProduto(dados: { nome: string; precoBase: number; estoque: number }): Produto {
+        return new ProdutoPerecivel(dados.nome, dados.precoBase, dados.estoque);
+    }
+}
+
+//
 // Implementação dos produtos e seus derivados
+//
 abstract class Produto {
     private id: number;
     private nome: string;
