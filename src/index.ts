@@ -84,14 +84,13 @@ class ServicoEstoquePerecivel extends ServicoEstoque {
 // Implementação dos produtos e seus derivados
 //
 abstract class Produto {
-    private id: number;
+    private id: number = Math.floor(Math.random() * 1000);
     private nome: string;
     private precoBase: number;
     private estoque: number;
     private tipo: string;
 
     constructor(nome: string, precoBase: number, estoque: number, tipo: string) {
-        this.id = Math.floor(Math.random() * 1000); // Gera um ID aleatório para o produto
         this.nome = nome;
         this.precoBase = precoBase;
         this.estoque = estoque;
@@ -155,3 +154,63 @@ class ProdutoPerecivel extends Produto {
     }
 }
 
+//
+// Implementação da movimentação de estoque
+//
+
+class OrdemMovimentacao {
+    private id: number = Math.floor(Math.random() * 1000);
+    private itens: { produto: Produto; quantidade: number }[] = [];
+    private tipo: "Entrada" | "Saída";
+
+    constructor(tipo: "Entrada" | "Saída") {
+        this.tipo = tipo;
+    }
+
+    getId(): number { return this.id; }
+    getTipo(): "Entrada" | "Saída" { return this.tipo; }
+    getItens(): ReadonlyArray<{ produto: Produto; quantidade: number }> { return this.itens; }
+
+    adicionarItem(produto: Produto, quantidade: number): void {
+        this.itens.push({ produto, quantidade });
+    }
+
+    exibirInformacoes(): void {
+        console.log(`Ordem de Movimentação ID: ${this.id}`);
+        console.log(`Tipo: ${this.tipo}`);
+        console.log("Itens:");
+        this.itens.forEach((item) => {
+            console.log(`  - (${item.produto.getId()})-${item.produto.getNome()}: ${item.quantidade} unidades`);
+        });
+    }
+
+}
+
+class OrdemBuilder {
+    private ordem: OrdemMovimentacao;
+
+    constructor(tipo: "Entrada" | "Saída") {
+        this.ordem = new OrdemMovimentacao(tipo);
+    }
+
+    adicionarItem(produto: Produto, quantidade: number): OrdemBuilder {
+        if (quantidade <= 0) {
+            throw new Error("A quantidade deve ser maior que zero.");
+        }
+
+        if (this.ordem.getTipo() === "Saída" && quantidade > produto.getEstoque()) {
+            throw new Error(`Estoque insuficiente para o produto ${produto.getNome()}.`);
+        }
+
+        this.ordem.adicionarItem(produto, quantidade);
+        return this;
+    }
+
+    build(): OrdemMovimentacao {
+        if (this.ordem.getItens().length === 0) {
+            throw new Error("A ordem de movimentação deve ter pelo menos um item.");
+        }
+
+        return this.ordem;
+    }
+}
