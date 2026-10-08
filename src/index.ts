@@ -10,13 +10,17 @@ class ConexaoDatabase {
     }
 }
 
+// Implementação do serviço de estoque
 abstract class ServicoEstoque {
     abstract cadastrarProduto(produto: Produto): void;
     abstract atualizarProduto(produto: Produto): void;
     abstract removerProduto(produto: Produto): void;
+    abstract criarProduto(nome: string, precoBase: number, estoque: number, tipo: string): Produto;
 
 }
 
+
+// Implementação dos produtos e seus derivados
 abstract class Produto {
     private id: number;
     private nome: string;
@@ -32,25 +36,11 @@ abstract class Produto {
         this.tipo = tipo;
     }
 
-    getId(): number {
-        return this.id;
-    }
-
-    getNome(): string {
-        return this.nome;
-    }
-    
-    getPrecoBase(): number {
-        return this.precoBase;
-    }
-
-    getEstoque(): number {
-        return this.estoque;
-    }
-
-    getTipo(): string {
-        return this.tipo;
-    }
+    getId(): number { return this.id; }
+    getNome(): string { return this.nome; }
+    getPrecoBase(): number { return this.precoBase; }
+    getEstoque(): number { return this.estoque; }
+    getTipo(): string { return this.tipo; }
 
     exibirInformacoes(): void {
         console.log(`ID: ${this.id}`);
@@ -68,12 +58,20 @@ class ProdutoComum extends Produto {
     private pesoKg: number;
     private dimensoes: { largura: number; altura: number; profundidade: number };
 
-    constructor(nome: string, precoBase: number, estoque: number, pesoKg: number,
-        dimensoes: { largura: number; altura: number; profundidade: number }) {
+    constructor(
+        nome: string, 
+        precoBase: number, 
+        estoque: number, 
+        pesoKg: number,
+        dimensoes: { largura: number; altura: number; profundidade: number }
+    ) {
         super(nome, precoBase, estoque, "Comum");
+        this.pesoKg = pesoKg;
+        this.dimensoes = dimensoes;
     }
+
     calcularEspaco(): number {
-        return this.estoque * 0.5;
+        return this.getEstoque() * (this.dimensoes.largura * this.dimensoes.altura * this.dimensoes.profundidade);
     }
 }
 
@@ -82,7 +80,7 @@ class ProdutoDigital extends Produto {
         super(nome, precoBase, estoque, "Digital");
     }
     calcularEspaco(): number {
-        return this.estoque * 0.1;
+        return 0;   
     }
 }
 
@@ -91,7 +89,7 @@ class ProdutoPerecivel extends Produto {
         super(nome, precoBase, estoque, "Perecível");
     }
     calcularEspaco(): number {
-        return this.estoque * 0.8;
+        return this.getEstoque() * 0.8;
     }
 }
 
