@@ -27,8 +27,12 @@ export abstract class Produto {
     getDescricao(): string { return this.descricao; }
     getPesoKg(): number { return this.pesoKg; }
 
+    setNome(novoNome: string): void { this.nome = novoNome; }
+    setPrecoBase(novoPreco: number): void { this.precoBase = novoPreco; }
     setEstoque(novoEstoque: number): void { this.estoque = novoEstoque; }
-
+    setDescricao(novaDescricao: string): void { this.descricao = novaDescricao; }
+    setPesoKg(novoPeso: number): void { this.pesoKg = novoPeso; }
+    
     exibirInformacoes(): void {
         console.log(`ID: ${this.id}`);
         console.log(`Nome: ${this.nome}`);
@@ -36,6 +40,9 @@ export abstract class Produto {
         console.log(`Estoque: ${this.estoque}`);
         console.log(`Descrição: ${this.descricao}`);
     }
+
+    //padrão Prototype
+    abstract clone(): Produto;
 
     abstract calcularEspaco(): number;
 
@@ -56,6 +63,21 @@ export class ProdutoComum extends Produto {
         this.dimensoes = dimensoes;
     }
 
+    getDimensoes(): { largura: number; altura: number; profundidade: number } {
+        return this.dimensoes;
+    }
+
+    clone(): ProdutoComum {
+        return new ProdutoComum(
+            `${this.getNome()} (Cópia)`,
+            this.getPrecoBase(),
+            this.getEstoque(),
+            this.getPesoKg(),
+            { ...this.dimensoes },
+            this.getDescricao()
+        );
+    }
+
     calcularEspaco(): number {
         return this.getEstoque() * (this.dimensoes.largura * this.dimensoes.altura * this.dimensoes.profundidade);
     }
@@ -65,6 +87,16 @@ export class ProdutoDigital extends Produto {
     constructor(nome: string, precoBase: number, estoque: number, descricao: string) {
         super(nome, precoBase, estoque, 0, descricao);
     }
+
+    clone(): ProdutoDigital {
+        return new ProdutoDigital(
+            `${this.getNome()} (Cópia)`,
+            this.getPrecoBase(),
+            this.getEstoque(),
+            this.getDescricao()
+        );
+    }
+
     calcularEspaco(): number {
         return 0;   
     }
@@ -82,7 +114,23 @@ export class ProdutoPerecivel extends ProdutoComum {
     ) {
         super(nome, precoBase, estoque, pesoKg, dimensoes, descricao);
     }
+
     getDataValidade(): Date {
-        return this.dataValidade;
+            return this.dataValidade;
+        }
+
+    
+    clone(): ProdutoPerecivel {
+        return new ProdutoPerecivel(
+            `${this.getNome()} (Cópia)`,
+            this.getPrecoBase(),
+            this.getEstoque(),
+            this.getPesoKg(),
+            new Date(this.dataValidade.getTime()),
+            { ...this.getDimensoes() },
+            this.getDescricao()
+        );
     }
+
+   
 }
