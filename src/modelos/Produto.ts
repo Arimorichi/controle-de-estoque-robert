@@ -2,17 +2,22 @@
 // Implementação dos produtos e seus derivados
 //
 export abstract class Produto {
-    private id: number = Math.floor(Math.random() * 1000);
+    private static contadorId: number = 1;
+
+    private id: number;
     private nome: string;
     private precoBase: number;
     private estoque: number;
+    private pesoKg: number;
     private descricao: string;
 
-    constructor(nome: string, precoBase: number, estoque: number, descricao: string) {
+    constructor(nome: string, precoBase: number, estoque: number, pesoKg: number, descricao: string) {
         this.nome = nome;
         this.precoBase = precoBase;
         this.estoque = estoque;
+        this.pesoKg = pesoKg;
         this.descricao = descricao;
+        this.id = Produto.contadorId++;
     }
 
     getId(): number { return this.id; }
@@ -20,6 +25,9 @@ export abstract class Produto {
     getPrecoBase(): number { return this.precoBase; }
     getEstoque(): number { return this.estoque; }
     getDescricao(): string { return this.descricao; }
+    getPesoKg(): number { return this.pesoKg; }
+
+    setEstoque(novoEstoque: number): void { this.estoque = novoEstoque; }
 
     exibirInformacoes(): void {
         console.log(`ID: ${this.id}`);
@@ -34,7 +42,6 @@ export abstract class Produto {
 }
 
 export class ProdutoComum extends Produto {
-    private pesoKg: number;
     private dimensoes: { largura: number; altura: number; profundidade: number };
 
     constructor(
@@ -42,13 +49,12 @@ export class ProdutoComum extends Produto {
         precoBase: number, 
         estoque: number, 
         pesoKg: number,
-        dimensoes: { largura: number; altura: number; profundidade: number }
+        dimensoes: { largura: number; altura: number; profundidade: number },
+        descricao: string
     ) {
-        super(nome, precoBase, estoque, "Comum");
-        this.pesoKg = pesoKg;
+        super(nome, precoBase, estoque, pesoKg, descricao);
         this.dimensoes = dimensoes;
     }
-    getPesoKg(): number { return this.pesoKg; }
 
     calcularEspaco(): number {
         return this.getEstoque() * (this.dimensoes.largura * this.dimensoes.altura * this.dimensoes.profundidade);
@@ -56,8 +62,8 @@ export class ProdutoComum extends Produto {
 }
 
 export class ProdutoDigital extends Produto {
-    constructor(nome: string, precoBase: number, estoque: number) {
-        super(nome, precoBase, estoque, "Digital");
+    constructor(nome: string, precoBase: number, estoque: number, descricao: string) {
+        super(nome, precoBase, estoque, 0, descricao);
     }
     calcularEspaco(): number {
         return 0;   
@@ -71,9 +77,10 @@ export class ProdutoPerecivel extends ProdutoComum {
         estoque: number, 
         pesoKg: number, 
         private dataValidade: Date,
-        dimensoes: { largura: number; altura: number; profundidade: number }
+        dimensoes: { largura: number; altura: number; profundidade: number },
+        descricao: string
     ) {
-        super(nome, precoBase, estoque, pesoKg, dimensoes);
+        super(nome, precoBase, estoque, pesoKg, dimensoes, descricao);
     }
     getDataValidade(): Date {
         return this.dataValidade;

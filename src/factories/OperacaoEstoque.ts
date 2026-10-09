@@ -41,7 +41,7 @@ export class PesoNacional implements CalculadoraPeso {
 }
 
 export class CustoTotalNacional implements CalculadoraCustoTotal {
-    calcularCustoFinal(produto: ProdutoComum): number {
+    calcularCustoFinal(produto: Produto): number {
         const precoBase = produto.getPrecoBase();
         const imposto = new ImpostoNacional().calcularImposto(precoBase) * precoBase;
         const taxaPeso = new PesoNacional().calcularPeso(produto.getPesoKg());
@@ -72,7 +72,7 @@ export class PesoImportado implements CalculadoraPeso {
 }
 
 export class CustoTotalImportado implements CalculadoraCustoTotal {
-    calcularCustoFinal(produto: ProdutoComum): number {
+    calcularCustoFinal(produto: Produto): number {
         const precoBase = produto.getPrecoBase();
         const imposto = new ImpostoImportado().calcularImposto(precoBase) * precoBase;
         const taxaPeso = new PesoImportado().calcularPeso(produto.getPesoKg());

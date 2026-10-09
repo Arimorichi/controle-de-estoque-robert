@@ -21,29 +21,46 @@ export class OrdemBuilder {
 
     adicionarItem(produto: Produto, quantidade: number): OrdemBuilder {
 
-        let precoUnitario = produto.getPrecoBase();
         if (quantidade <= 0) {
             throw new Error("A quantidade deve ser maior que zero.");
-        }
-
-        if (this.ordem.getTipo() === "Saída" && quantidade > produto.getEstoque()) {
-            throw new Error(`Estoque insuficiente para o produto ${produto.getNome()}.`);
-        }
-
-        if (this.operacao) {
-            const calculadora = this.operacao.criarCalculadoraCustoTotal() as CalculadoraCustoTotal;
-            precoUnitario = calculadora.calcularCustoFinal(produto);
         }
 
         this.ordem.adicionarItem(produto, quantidade);
         return this;
     }
 
-    build(): OrdemMovimentacao {
-        if (this.ordem.getItens().length === 0) {
+        build(): OrdemMovimentacao {
+        const itens = this.ordem.getItens();
+
+        if (itens.length === 0) {
             throw new Error("A ordem de movimentação deve ter pelo menos um item.");
+        }
+
+        // 1. Processa o cálculo de custos por item via Abstract Factory
+        if (this.operacao) {
+            const calculadora = this.operacao.criarCalculadoraCustoTotal() as CalculadoraCustoTotal;
+            for (const item of itens) {
+                const custoCalculado = calculadora.calcularCustoFinal(item.produto);
+                item.valorUnitarioCalculado = custoCalculado;
+            }
+        }
+
+        // 2. Atualiza os saldos de estoque e valida disponibilidade
+        for (const item of itens) {
+            const produto = item.produto;
+            const quantidade = item.quantidade;
+
+            if (this.ordem.getTipo() === "Entrada") {
+                produto.setEstoque(produto.getEstoque() + quantidade);
+            } else if (this.ordem.getTipo() === "Saída") {
+                if (quantidade > produto.getEstoque()) {
+                    throw new Error(`Estoque insuficiente para o produto '${produto.getNome()}'. Disponível: ${produto.getEstoque()}, Solicitado: ${quantidade}`);
+                }
+                produto.setEstoque(produto.getEstoque() - quantidade);
+            }
         }
 
         return this.ordem;
     }
+
 }
