@@ -33,6 +33,7 @@ export class ConexaoDatabase {
     }
 
     listarProdutos(): Produto[] {
+        console.log("\n Listando produtos no banco de dados:");
         return this.produtos;
     }
 
@@ -48,10 +49,11 @@ export class ConexaoDatabase {
     //
     salvarOrdem(ordem: OrdemMovimentacao): void {
         this.ordens.push(ordem);
-        console.log(`Ordem de movimentação do tipo ${ordem.getTipo()} salva no banco de dados.`);
+        console.log(`\n Ordem de movimentação do tipo ${ordem.getTipo()} e operação ${ordem.getOperacao()} salva no banco de dados.`);
     }
 
     listarOrdens(): OrdemMovimentacao[] {
+        console.log("\n Listando ordens de movimentação no banco de dados:");
         return this.ordens;
     }
 

@@ -3,7 +3,7 @@
 //
 import { Produto } from "../modelos/Produto";
 import { OrdemMovimentacao } from "../modelos/OrdemMovimentacao";
-import { OperacaoEstoque, CalculadoraCustoTotal } from "../factories/OperacaoEstoque";
+import { OperacaoEstoque, CalculadoraCustoTotal, OperacaoEstoqueImportado, OperacaoEstoqueNacional } from "../factories/OperacaoEstoque";
 
 
 export class OrdemBuilder {
@@ -34,6 +34,12 @@ export class OrdemBuilder {
 
         if (itens.length === 0) {
             throw new Error("A ordem de movimentação deve ter pelo menos um item.");
+        }
+        
+        // Define a operação na ordem
+        if (this.operacao) {
+            const tipoOperacao = this.operacao instanceof OperacaoEstoqueImportado ? "Importado" : "Nacional";
+            this.ordem.setOperacao(tipoOperacao);
         }
 
         // 1. Processa o cálculo de custos por item via Abstract Factory
