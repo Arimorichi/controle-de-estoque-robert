@@ -37,7 +37,7 @@ export class ServicoEstoqueDigital extends ServicoEstoque {
 }
 
 export class ServicoEstoquePerecivel extends ServicoEstoque {
-    protected criarProduto(dados: { nome: string; precoBase: number; estoque: number }): Produto {
-        return new ProdutoPerecivel(dados.nome, dados.precoBase, dados.estoque);
+    protected criarProduto(dados: { nome: string; precoBase: number; estoque: number; pesoKg: number; dataValidade: Date; dimensoes: { largura: number; altura: number; profundidade: number } }): Produto {
+        return new ProdutoPerecivel(dados.nome, dados.precoBase, dados.estoque, dados.pesoKg, dados.dataValidade, dados.dimensoes);
     }
 }
